@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ERROR 1592 : 아름다움에 가려진 진실</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;700&family=Noto+Sans+KR:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        .font-serif-kr { font-family: 'Noto Serif KR', serif; }
+        .font-sans-kr { font-family: 'Noto Sans KR', sans-serif; }
+        .font-mono-error { font-family: 'Share Tech Mono', monospace; }
+        body { margin: 0; padding: 0; overflow-x: hidden; transition: background-color 1s ease; }
+        #gallery-mode { background-color: #ffffff; color: #333333; min-height: 100vh; }
+        .pottery-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+        .pottery-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .pottery-placeholder { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); display: flex; align-items: center; justify-content: center; color: #666; }
+        .glitch-active { animation: glitch-skew 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94) both infinite; background-color: black !important; color: white !important; }
+        @keyframes glitch-skew {
+            0% { transform: skew(0deg); }
+            20% { transform: skew(-20deg); }
+            40% { transform: skew(20deg); }
+            60% { transform: skew(-10deg); filter: invert(100%); }
+            80% { transform: skew(10deg); }
+            100% { transform: skew(0deg); filter: invert(0%); }
+        }
+        
+        /* 진실 모드 배경 세팅 (피안화 이미지 적용 부분) */
+        #truth-mode { background-color: #000000; color: #ffffff; min-height: 200vh; position: relative; }
+        #truth-mode::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: url('bg.jpg'); /* 영어 이름으로 변경된 배경 파일명 */
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* 스크롤 시 배경 이미지가 고정되는 효과 */
+            opacity: 0.15; /* 분위기를 위해 은은하게 비치도록 투명도 조절 */
+            z-index: 0;
+            pointer-events: none;
+        }
+        #truth-mode > div { position: relative; z-index: 1; } /* 콘텐츠가 배경 위로 올라오게 설정 */
+
+        .fade-in-section { opacity: 0; transform: translateY(30px); transition: opacity 1s ease-out, transform 1s ease-out; }
+        .fade-in-section.is-visible { opacity: 1; transform: none; }
+        .bg-blood-transition { transition: background-color 1.5s ease; }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- 영어 파일명으로 완벽하게 일치시킨 오디오 파일 -->
+    <audio id="bgm-gallery" loop src="gallery.mp3"></audio>
+    <audio id="sfx-glitch" src="glitch.mp3"></audio>
+    <audio id="bgm-truth" loop src="truth.mp3"></audio>
+
+    <div id="gallery-mode" class="font-serif-kr pb-20">
+        <header class="text-center py-16 border-b relative">
+            <button onclick="playGalleryBGM()" id="bgm-btn" class="absolute top-4 right-4 text-sm text-gray-500 border border-gray-300 rounded px-3 py-1 hover:bg-gray-100 transition">
+                🎵 배경음악 켜기
+            </button>
+            <h1 class="text-4xl md:text-5xl font-bold tracking-widest text-gray-800">조선과 일본의 도자 예술</h1>
+            <p class="mt-4 text-gray-500 text-lg">흙과 불이 빚어낸 16세기의 아름다움</p>
+        </header>
+
+        <main class="max-w-6xl mx-auto px-4 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('arita')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="arita.jpg" alt="이마리 백자" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=arita.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">이마리 백자</h2><p class="text-sm text-gray-500 mt-2">이삼평이 아리타에서 발견한 백자광으로 빚어낸 도자기</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('ido')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="ido.webp" alt="이도 다완" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=ido.webp'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">이도 다완 (정호다완)</h2><p class="text-sm text-gray-500 mt-2">투박하지만 기품 있는 형태, 일본 다도를 완성한 최고급 찻사발</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('shard')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="shard.jpg" alt="조선 백자 파편" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=shard.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">조선 백자 파편</h2><p class="text-sm text-gray-500 mt-2">16세기 조선의 가마터에서 발굴된 기품 있는 백자의 흔적</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('buncheong')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="buncheong.jpg" alt="분청사기 철화 당초문 병" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=buncheong.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">분청사기 철화 당초문 병</h2><p class="text-sm text-gray-500 mt-2">거친 듯 자유로운 붓터치가 돋보이는 조선 전기의 실용적 예술품</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('hagi')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="hagi.jpg" alt="하기야키" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=hagi.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">하기야키 (萩焼)</h2><p class="text-sm text-gray-500 mt-2">이경 형제 등 조선 도공들이 야마구치현에 창시한 따뜻한 색감의 찻그릇</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('satsuma')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="satsuma.jpg" alt="사쓰마야키" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=satsuma.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">사쓰마야키 (薩摩焼)</h2><p class="text-sm text-gray-500 mt-2">심당길을 비롯한 조선 도공들이 가고시마에 정착해 꽃피운 도자기</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('karatsu')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="karatsu.jpg" alt="가라쓰야키" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=karatsu.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">가라쓰야키 (唐津焼)</h2><p class="text-sm text-gray-500 mt-2">일본 규슈에서 시작된 소박하고 생활감이 묻어나는 다도 도자기</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('moonjar')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="moonjar.jpg" alt="백자 달항아리" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=moonjar.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">백자 달항아리</h2><p class="text-sm text-gray-500 mt-2">보름달처럼 희고 둥근 조선 백자의 정수이자 고요한 아름다움</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('celadon')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="celadon.jpg" alt="청자 상감 운학문 찻잔" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=celadon.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">청자 상감 운학문 찻잔</h2><p class="text-sm text-gray-500 mt-2">고려청자의 상감 기법이 남아 있는 조선 초기의 섬세한 차 도구</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('takatori')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="takatori.jpg" alt="다카토리아키" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=takatori.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">다카토리아키 (高取焼)</h2><p class="text-sm text-gray-500 mt-2">조선 도공 팔산이 후쿠오카현에서 개창한 얇고 섬세한 다기</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('agano')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="agano.jpg" alt="아가노야키" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=agano.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">아가노야키 (上野焼)</h2><p class="text-sm text-gray-500 mt-2">조선 도공 존해가 창시하여 우아한 유약의 흐름을 자랑하는 도자기</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('blackglaze')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="blackglaze.jpg" alt="흑유 다완" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=blackglaze.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">흑유 다완</h2><p class="text-sm text-gray-500 mt-2">깊고 어두운 흑색 유약이 발라진 차분하고 엄숙한 느낌의 찻사발</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('bluewhite')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="bluewhite.jpg" alt="청화 백자 모란문 항아리" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=bluewhite.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">청화 백자 모란문 항아리</h2><p class="text-sm text-gray-500 mt-2">코발트 안료로 푸른 모란꽃을 섬세하게 그려 넣은 귀족적 백자</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('ironbrown')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="ironbrown.jpg" alt="철화 백자 용문 병" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=ironbrown.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">철화 백자 용문 병</h2><p class="text-sm text-gray-500 mt-2">산화철 안료로 힘찬 용의 기상을 표현한 예술적 도자기</p></div>
+                </div>
+                <div class="pottery-card bg-white border border-gray-100 rounded-lg overflow-hidden cursor-pointer" onclick="openModal('kilntool')">
+                    <div class="h-64 overflow-hidden bg-gray-100"><img src="kilntool.jpg" alt="가마 도구 파편" class="w-full h-full object-cover" onerror="this.src='https://via.placeholder.com/400x300?text=kilntool.jpg'"></div>
+                    <div class="p-6 text-center"><h2 class="text-xl font-bold text-gray-800">가마 도구 파편</h2><p class="text-sm text-gray-500 mt-2">화려한 도자기를 굽기 위해 가마 속에 버텨야 했던 이름 없는 도구</p></div>
+                </div>
+            </div>
+
+            <div class="mt-20 text-center">
+                <button onclick="triggerGlitch()" class="px-8 py-3 bg-gray-800 text-white font-sans-kr rounded hover:bg-gray-700 transition duration-300">
+                    전시 종료 및 나가기
+                </button>
+                <p class="mt-2 text-xs text-gray-400">클릭하여 페이지를 닫습니다.</p>
+            </div>
+        </main>
+    </div>
+
+    <div id="modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50 transition-opacity">
+        <div class="bg-white p-8 rounded-lg max-w-md w-full relative">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-500 hover:text-black">✕</button>
+            <h3 id="modal-title" class="text-2xl font-bold font-serif-kr mb-4">도자기 이름</h3>
+            <p id="modal-desc" class="text-gray-600 font-sans-kr leading-relaxed">상세 설명이 들어갑니다.</p>
+        </div>
+    </div>
+
+    <div id="truth-mode" class="hidden font-sans-kr bg-blood-transition">
+        <div class="min-h-screen flex flex-col items-center justify-center px-4">
+            <h1 class="text-6xl md:text-9xl text-red-600 font-mono-error font-bold mb-4 animate-pulse">ERROR 404</h1>
+            <p id="error-subtitle" class="text-xl md:text-3xl text-gray-400 font-mono-error mt-4 opacity-0 transition-opacity duration-1000">
+                : 고향을 찾을 수 없습니다.
+            </p>
+            <div class="mt-32 animate-bounce">
+                <p class="text-gray-500 text-sm mb-2 text-center">스크롤하여 진실 확인하기</p>
+                <svg class="w-6 h-6 mx-auto text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+            </div>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-6 py-20">
+            <div class="fade-in-section mb-32 text-center">
+                <h2 class="text-3xl md:text-5xl font-bold mb-8 leading-tight">이 숫자는 단순한<br>시스템 오류가 아닙니다.</h2>
+                <p class="text-lg md:text-xl text-gray-300 leading-relaxed">
+                    화려한 도자기 문화의 발전, 일본에서는 이 시기를 '도자기 전쟁'이라 부릅니다.<br><br>
+                    하지만 그 눈부신 예술의 이면에는 <strong>고향으로 돌아가지 못한 10만 명의 피랍 조선인</strong>과, 
+                    이름을 빼앗긴 채 낯선 땅의 가마 앞에서 눈물 흘려야 했던 수많은 무명 도공들의 비극이 숨겨져 있습니다.
+                </p>
+            </div>
+            
+            <div class="space-y-24 mb-32">
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded">
+                    <h3 class="text-3xl font-bold font-mono-error text-red-500 mb-2">100,000</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        고향으로 돌아가지 못한 10만 명의 조선인, 그리고 화려한 일본 도자기의 토대가 된 이름 없는 도공들 수의 추정치입니다. (약 5만~10만 명).
+                    </p>
+                </div>
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded">
+                    <h3 class="text-3xl font-bold font-mono-error text-red-500 mb-2">880</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        일본 도자기의 성지인 사가현 아리타에 있는 '무명 도공의 비'에 모인 버려진 비석의 수입니다. 이삼평처럼 일본에서 '도조(도자기의 신)'로 추앙받으며 기록에 남은 도공은 극소수입니다. 880이라는 숫자는 다이묘들에게 끌려가 일본 이름으로 살며 가마에 불을 때다, 죽어서는 이름조차 남기지 못한 채 야산에 버려진 무명 도공들의 쓸쓸한 무덤 수를 의미합니다.
+                    </p>
+                </div>
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded">
+                    <h3 class="text-3xl font-bold font-mono-error text-red-500 mb-2">126,000</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        일본 교토에 있는 '코무덤(이총)'에 묻힌 조선인 희생자들의 코와 귀의 수입니다(약 12만 6천 명분). 일본에서는 도자기 문화를 꽃피운 '도자기 전쟁'이라 부르지만, 조선에서는 전리품으로 12만 6천 명의 코와 귀가 베어져 나간 끔찍한 살육전이었습니다.
+                    </p>
+                </div>
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded">
+                    <h3 class="text-3xl font-bold font-mono-error text-red-500 mb-2">ERROR 404 : 고향을 찾을 수 없습니다</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        1607년 조선 통신사가 포로 쇄환(송환)을 시도했으나, 돌아온 이는 소수에 불과합니다. 결국 수많은 이들이 고향으로 돌아오지 못한채 이역만리 타국에서 쓸쓸히 세상을 떠났습니다.
+                    </p>
+                </div>
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded">
+                    <h3 class="text-3xl font-bold font-mono-error text-red-500 mb-2">7</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        임진왜란과 정유재란이 이어진 참혹한 7년입니다(1592~1598). 일본군이 조선의 가마터를 파괴하고 도공들을 싹쓸이해가면서, 조선 땅에서는 한동안 수준 높은 백자를 생산할 수 없었던 문화적 단절과 초토화된 백성들의 삶을 다룹니다.
+                    </p>
+                </div>
+
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded mt-12">
+                    <h3 class="text-2xl font-bold font-serif-kr text-red-400 mb-2">이마리 백자 : 강제 연행의 공포</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        "이삼평과 도공들이 빚어낸 눈부신 백자. 하지만 그 화려한 빛깔 뒤에는 가족과 생이별을 하고 밧줄에 묶여 현해탄을 건너야 했던 공포가 서려 있습니다. 예술은 피어났지만, 그들의 고향은 영원히 상실되었습니다."
+                    </p>
+                </div>
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded">
+                    <h3 class="text-2xl font-bold font-serif-kr text-red-400 mb-2">이도 다완 : 이름과 신분의 상실</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        "조선에서는 흔한 밥그릇이었으나, 다이묘들의 탐욕에 의해 최고급 찻사발이 된 도자기. 평생을 남의 나라 이름으로 불리며 가마 불을 때야 했던 장인들. 880개의 버려진 무명 도공의 비석이 그들의 빼앗긴 정체성을 증명합니다."
+                    </p>
+                </div>
+                <div class="fade-in-section border-l-4 border-red-600 pl-6 bg-black bg-opacity-40 p-4 rounded">
+                    <h3 class="text-2xl font-bold font-serif-kr text-red-400 mb-2">백자 파편 : 파괴된 삶의 터전</h3>
+                    <p class="text-gray-300 leading-relaxed text-lg">
+                        "조선의 가마는 불탔고, 장인들은 끌려갔습니다. 남겨진 파편들은 한동안 찬란한 도자기를 빚어낼 수 없었던 문화적 단절과, 전쟁으로 초토화된 백성들의 굶주림을 조용히 증언하고 있습니다."
+                    </p>
+                </div>
+            </div>
+            
+            <div class="fade-in-section bg-black bg-opacity-70 p-8 md:p-12 border border-gray-800 rounded-lg text-center mt-32 mb-20">
+                <h2 class="text-2xl md:text-4xl font-bold text-white mb-8 font-serif-kr">문화는 약탈의 전리품이 아닙니다</h2>
+                <p class="text-gray-300 leading-loose text-lg md:text-xl text-left md:text-center">
+                    임진왜란이 남긴 화려한 도자기들은 역설적이게도 가장 비극적인 방식으로 이루어진 문화 교류였습니다. 
+                    누군가의 피와 눈물, 강제된 이별 위에서 꽃피운 예술은 그 이면에 아물지 않는 상처를 남깁니다.<br><br>
+                    우리가 이 도자기들을 보며 기억해야 할 것은 겉모습의 아름다움만이 아닙니다. 
+                    <strong>참혹한 전쟁의 역사를 되풀이하지 않고, 상호 존중과 평화 속에서 문화를 교류하는 것.</strong><br>
+                    그것이 이름 없이 쓰러져간 10만 명의 도공들이 우리에게 남긴 진정한 유산일 것입니다.
+                </p>
+            </div>
+            <div class="text-center pb-20">
+                <p class="font-mono-error text-red-500 opacity-70">ERROR 404 : 고향을 찾을 수 없습니다.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const potteryData = {
+            arita: { title: "이마리 백자", desc: "17세기 초, 조선 출신의 도공 이삼평이 일본 아리타 지역에서 백자광을 발견하며 시작된 일본 최초의 백자입니다. 유럽으로 수출되며 큰 인기를 끌었습니다." },
+            ido: { title: "이도 다완", desc: "조선 시대 서민들이 쓰던 막사발이었으나, 일본의 다인들에게 그 자연스러운 아름다움이 발견되어 국보급 대우를 받게 된 찻사발입니다." },
+            shard: { title: "조선 백자 파편", desc: "조선 전기의 기품 있는 백자 파편입니다. 당시 조선의 도자기 기술은 동아시아 최고 수준이었습니다." },
+            buncheong: { title: "분청사기 철화 당초문 병", desc: "조선 시대 전기부터 널리 쓰인 분청사기입니다. 소박하고 자유로운 철화 무늬가 당시 서민들의 미의식을 보여줍니다." },
+            hagi: { title: "하기야키 (萩焼)", desc: "임진왜란 때 끌려간 조선 도공 이경 형제가 야마구치현에 개창한 도자기입니다. 차의 색깔이 스며드는 따뜻한 느낌으로 차인들의 사랑을 받았습니다." },
+            satsuma: { title: "사쓰마야키 (薩摩焼)", desc: "가고시마로 끌려간 심당길 등 조선 도공 80여 명이 정착해 만든 도자기입니다. 훗날 파리 만국박람회에 출품되며 일본을 대표하는 도자기가 됩니다." },
+            karatsu: { title: "가라쓰야키 (唐津焼)", desc: "조선 도공들이 규슈에 전파한 기법으로 만들어진 도자기입니다. 투박하면서도 생활감이 넘쳐 일상생활은 물론 다도에서도 널리 쓰였습니다." },
+            moonjar: { title: "백자 달항아리", desc: "눈처럼 흰 바탕색과 둥근 생김새가 보름달을 닮았다 하여 달항아리로 불립니다. 가장 조선다운 미의식을 보여주는 백자입니다." },
+            celadon: { title: "청자 상감 운학문 찻잔", desc: "고려청자의 상감 기법을 이어받은 찻그릇입니다. 섬세하고 은은한 푸른빛과 학무늬가 우아함을 더해줍니다." },
+            takatori: { title: "다카토리아키 (高取焼)", desc: "조선에서 끌려간 도공 팔산이 후쿠오카현에서 시작한 가마입니다. 얇고 가벼운 기벽과 섬세한 유약이 특징인 고급 다기입니다." },
+            agano: { title: "아가노야키 (上野焼)", desc: "임진왜란 때 끌려간 도공 존해가 창시했습니다. 녹청색, 적갈색 등 다양한 유약이 흘러내리는 듯한 아름다운 표현이 특징입니다." },
+            blackglaze: { title: "흑유 다완", desc: "짙고 어두운 흑색 유약을 바른 찻사발입니다. 차의 푸른빛을 더욱 돋보이게 하여 옛 다인들이 귀하게 여겼습니다." },
+            bluewhite: { title: "청화 백자 모란문 항아리", desc: "귀한 코발트 안료를 이용해 흰 백자 위에 푸른색으로 그림을 그린 고급 도자기입니다." },
+            ironbrown: { title: "철화 백자 용문 병", desc: "산화철 안료를 사용하여 그림을 그린 백자입니다. 다소 거칠지만 힘찬 붓터치로 용과 구름을 자유롭게 그려 넣었습니다." },
+            kilntool: { title: "가마 도구 파편", desc: "도자기는 아니지만 도자기를 가마에서 구울 때 안전하게 받쳐주던 흙 도구(도지미 등)입니다. 화려함은 없지만 장인의 손길과 땀방울이 서려 있습니다." }
+        };
+
+        function openModal(id) {
+            document.getElementById('modal-title').innerText = potteryData[id].title;
+            document.getElementById('modal-desc').innerText = potteryData[id].desc;
+            document.getElementById('modal').classList.remove('hidden');
+        }
+        function closeModal() {
+            document.getElementById('modal').classList.add('hidden');
+        }
+
+        function playGalleryBGM() {
+            const bgmGallery = document.getElementById('bgm-gallery');
+            const btn = document.getElementById('bgm-btn');
+            if (bgmGallery.paused) {
+                bgmGallery.volume = 0.3;
+                bgmGallery.play().then(() => {
+                    btn.innerText = "🎵 배경음악 끄기";
+                }).catch(e => {
+                    console.log("재생 오류:", e);
+                    btn.innerText = "⚠️ 재생 불가";
+                    alert("음악을 재생할 수 없습니다. 파일(gallery.mp3)이 정확히 같은 폴더에 있는지 확인해주세요.");
+                });
+            } else {
+                bgmGallery.pause();
+                btn.innerText = "🎵 배경음악 켜기";
+            }
+        }
+
+        function triggerGlitch() {
+            const body = document.body;
+            const gallery = document.getElementById('gallery-mode');
+            const truthMode = document.getElementById('truth-mode');
+            const subtitle = document.getElementById('error-subtitle');
+            const bgmGallery = document.getElementById('bgm-gallery');
+            const bgmTruth = document.getElementById('bgm-truth');
+
+            if (bgmGallery) bgmGallery.pause();
+            window.scrollTo(0, 0);
+            body.classList.add('glitch-active');
+
+            setTimeout(() => {
+                body.classList.remove('glitch-active');
+                gallery.style.display = 'none';
+                truthMode.classList.remove('hidden');
+                if (bgmTruth) {
+                    bgmTruth.volume = 0.7;
+                    bgmTruth.play().catch(e => console.log("진실 BGM 오류:", e));
+                }
+                setTimeout(() => {
+                    subtitle.classList.remove('opacity-0');
+                }, 500);
+            }, 800);
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            const sections = document.querySelectorAll('.fade-in-section');
+            const truthMode = document.getElementById('truth-mode');
+
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) entry.target.classList.add('is-visible');
+                });
+            }, { root: null, rootMargin: '0px', threshold: 0.2 });
+
+            sections.forEach(section => observer.observe(section));
+
+            window.addEventListener('scroll', () => {
+                if (truthMode.classList.contains('hidden')) return;
+                const scrollPosition = window.scrollY;
+                const windowHeight = window.innerHeight;
+                if (scrollPosition > windowHeight * 0.5) {
+                    truthMode.style.backgroundColor = 'rgba(44, 4, 4, 0.9)'; // 피안화 이미지 위로 살짝 적갈색 덮기
+                } else {
+                    truthMode.style.backgroundColor = 'rgba(0, 0, 0, 0.9)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
